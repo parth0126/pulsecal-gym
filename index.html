@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PulseCal - Gym Session Tracker</title>
+  <meta name="description" content="A minimal, gorgeous PWA calendar to track your gym sessions and workout splits.">
+  
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PulseCal">
+  <link rel="apple-touch-icon" href="icons/icon.jpg">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-volt">
+  <!-- Background Glows -->
+  <div class="glow-bg glow-1"></div>
+  <div class="glow-bg glow-2"></div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3Z"/>
+            <path d="M3 21h18"/>
+            <path d="M3 3h3a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H3V3Z"/>
+            <path d="M9 9h6"/>
+            <path d="M9 15h6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Pulse<span>Cal</span></h1>
+          <p>Gym Session Tracker</p>
+        </div>
+      </div>
+
+      <div class="header-widgets">
+        <div class="widget streak-widget" id="streakWidget" title="Current weekly workout streak">
+          <span class="icon">🔥</span>
+          <div class="widget-details">
+            <span class="value" id="streakValue">0</span>
+            <span class="label">Week Streak</span>
+          </div>
+        </div>
+        <div class="widget total-widget" id="totalWidget">
+          <span class="icon">💪</span>
+          <div class="widget-details">
+            <span class="value" id="totalWorkoutsValue">0</span>
+            <span class="label">Total Lifts</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      <!-- Left Column: Calendar & Theme/Stats -->
+      <section class="left-column">
+        <!-- Calendar Card -->
+        <div class="glass-card calendar-card">
+          <div class="calendar-header">
+            <button class="icon-btn" id="prevMonthBtn" aria-label="Previous Month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <h2 id="calendarTitle">July 2026</h2>
+            <button class="icon-btn" id="nextMonthBtn" aria-label="Next Month">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+          
+          <div class="weekdays-grid">
+            <div>Mon</div>
+            <div>Tue</div>
+            <div>Wed</div>
+            <div>Thu</div>
+            <div>Fri</div>
+            <div>Sat</div>
+            <div>Sun</div>
+          </div>
+          
+          <div class="days-grid" id="daysGrid">
+            <!-- Dynamically populated by JS -->
+          </div>
+
+          <div class="split-legend">
+            <span class="legend-item"><span class="legend-dot push"></span>Push</span>
+            <span class="legend-item"><span class="legend-dot pull"></span>Pull</span>
+            <span class="legend-item"><span class="legend-dot legs"></span>Legs</span>
+            <span class="legend-item"><span class="legend-dot cardio"></span>Cardio</span>
+            <span class="legend-item"><span class="legend-dot other"></span>Other</span>
+          </div>
+        </div>
+
+        <!-- Customizer and Settings Card -->
+        <div class="glass-card control-card">
+          <div class="card-section">
+            <h3>Accent Glow</h3>
+            <div class="theme-selector">
+              <button class="theme-dot volt active" data-theme="volt" title="Volt Lime"></button>
+              <button class="theme-dot cyan" data-theme="cyan" title="Cyan Glow"></button>
+              <button class="theme-dot rose" data-theme="rose" title="Rose Gold"></button>
+              <button class="theme-dot amethyst" data-theme="amethyst" title="Amethyst Purple"></button>
+            </div>
+          </div>
+
+          <div class="card-section row">
+            <button class="btn secondary-btn" id="exportBtn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Export Logs
+            </button>
+            <button class="btn secondary-btn" id="importBtnClick">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Import Logs
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display: none;">
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Today's Log Detail & Analytics -->
+      <section class="right-column">
+        <!-- Log Detail Card -->
+        <div class="glass-card detail-card" id="detailCard">
+          <div class="detail-header">
+            <div class="date-display">
+              <h3 id="detailDate">Thursday, July 16</h3>
+              <p id="detailRelative">Selected Day</p>
+            </div>
+            <div class="header-actions">
+              <button class="btn primary-btn" id="logSessionBtn">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Log Gym
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-body" id="detailBody">
+            <!-- Dynamic: Either displays a session or an empty state -->
+          </div>
+        </div>
+
+        <!-- Weekly Summary/Analytics -->
+        <div class="glass-card analytics-card">
+          <h3>Monthly Split Breakdown</h3>
+          <div class="chart-container" id="chartContainer">
+            <!-- Generated dynamically by app.js -->
+            <div class="chart-empty-state">No workout stats available for this month. Log a session to see split details.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bottom Sheet / Modal for Adding/Editing Workouts -->
+  <div class="modal-backdrop" id="workoutModal">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Log Gym Session</h2>
+        <button class="icon-btn close-modal" id="closeModalBtn" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="workoutForm">
+        <input type="hidden" id="workoutId">
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="workoutDate">Date</label>
+            <input type="date" id="workoutDate" required>
+          </div>
+          <div class="form-group">
+            <label for="workoutDuration">Duration (min)</label>
+            <input type="number" id="workoutDuration" min="1" max="300" placeholder="e.g. 60" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="workoutType">Workout Split</label>
+            <select id="workoutType" required>
+              <option value="" disabled selected>Select split...</option>
+              <option value="Push">Push Day (Chest, Shoulders, Triceps)</option>
+              <option value="Pull">Pull Day (Back, Biceps)</option>
+              <option value="Legs">Legs Day (Quads, Hamstrings, Calves)</option>
+              <option value="Cardio">Cardio / Conditioning</option>
+              <option value="FullBody">Full Body</option>
+              <option value="Upper">Upper Body</option>
+              <option value="Lower">Lower Body</option>
+              <option value="Rest">Rest Day / Active Recovery</option>
+              <option value="Other">Other / Custom</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Workout Intensity/Feel</label>
+            <div class="intensity-rating">
+              <input type="radio" name="intensity" id="feel-1" value="1" required>
+              <label for="feel-1" title="Exhausting/Dead">😭</label>
+
+              <input type="radio" name="intensity" id="feel-2" value="2">
+              <label for="feel-2" title="Tired/Weak">🥱</label>
+
+              <input type="radio" name="intensity" id="feel-3" value="3">
+              <label for="feel-3" title="Good/Okay">🙂</label>
+
+              <input type="radio" name="intensity" id="feel-4" value="4">
+              <label for="feel-4" title="Strong/Energized">💪</label>
+
+              <input type="radio" name="intensity" id="feel-5" value="5">
+              <label for="feel-5" title="Unstoppable/PR Day">🔥</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exercises List Builder -->
+        <div class="exercises-section">
+          <div class="exercises-header">
+            <h3>Exercises & Routine</h3>
+            <button type="button" class="btn text-btn" id="addExerciseBtn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              Add Exercise
+            </button>
+          </div>
+
+          <div class="exercises-list" id="exercisesList">
+            <!-- Rows injected by JS -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="workoutNotes">Notes / Reflection</label>
+          <textarea id="workoutNotes" rows="2" placeholder="How did the session go? Any PRs? Details..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn secondary-btn" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn primary-btn">Save Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(registration => console.log('ServiceWorker registered successfully with scope: ', registration.scope))
+          .catch(err => console.log('ServiceWorker registration failed: ', err));
+      });
+    }
+  </script>
+  <!-- Application JS -->
+  <script src="app.js"></script>
+</body>
+</html>

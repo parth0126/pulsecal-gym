@@ -1,0 +1,10 @@
+# Local gym backups
+pulsecal_backup_*.json
+
+# IDEs and editors
+.vscode/
+.idea/
+
+# System files
+Thumbs.db
+.DS_Store
